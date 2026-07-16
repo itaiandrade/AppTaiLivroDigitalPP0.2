@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patriarcas e Profetas</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Inter&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { 
+  height: 100%; 
+  overflow: hidden;
+}
+body { 
+  font-family: 'Inter', sans-serif; 
+  background: #F5EAD4; 
+  height: 100vh;
+  overflow: hidden;
+}
+.tela { 
+  display: none; 
+  width: 100%; 
+  height: 100vh; 
+  overflow: hidden;
+  flex-direction: column;
+}
+.tela.ativa { 
+  display: flex; 
+  flex-direction: column;
+}
+
+/* TELA 1 - ÍNDICE BRANCO (FIXO) */
+#tela-indice { 
+  background: #FFFFFF; 
+  color: #000; 
+  display: none; 
+  flex-direction: column;
+}
+#tela-indice.ativa { display: flex; }
+#tela-indice h1 { 
+  font-family: 'Cinzel', serif; 
+  text-align: center; 
+  margin-bottom: 20px; 
+  font-size: 22px; 
+  flex-shrink: 0;
+}
+#lista-indice {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 20px;
+}
+.item-indice { 
+  display: flex; 
+  align-items: center; 
+  margin-bottom: 10px; 
+  gap: 8px; 
+}
+.btn-numero { 
+  background: #C9A227; 
+  color: #000; 
+  border: none; 
+  padding: 10px 15px; 
+  border-radius: 5px; 
+  cursor: pointer; 
+  font-weight: bold; 
+  min-width: 45px; 
+}
+.titulo-fixo { 
+  flex: 1; 
+  padding: 10px 0; 
+  font-size: 15px; 
+  color: #000; 
+}
+
+/* TELA 2 - PÁGINA CAFÉ COM LEITE (TEMA) */
+.tela-tema { 
+  background: #F5EAD4; 
+  color: #3E2723; 
+  display: none; 
+  flex-direction: column;
+  height: 100vh;
+  padding: 0;
+}
+.tela-tema.ativa { display: flex; }
+
+.topo-tema { 
+  display: flex; 
+  flex-wrap: wrap;
+  align-items: center; 
+  gap: 8px; 
+  padding: 10px 12px;
+  flex-shrink: 0;
+  background: #F5EAD4;
+  border-bottom: 2px solid #C9A227;
+}
+.topo-tema h2 { 
+  font-family: 'Cinzel', serif; 
+  font-size: 16px; 
+  flex: 1; 
+  text-align: center;
+  order: 0;
+  min-width: 120px;
+}
+.btn-voltar {
+  background: #C9A227; 
+  color: #000; 
+  border: none; 
+  padding: 8px 15px; 
+  border-radius: 5px; 
+  cursor: pointer; 
+  font-weight: bold; 
+  white-space: nowrap;
+  order: 0;
+}
+.btn-cadeado {
+  background: #C9A227; 
+  color: #000; 
+  border: none; 
+  padding: 8px 15px; 
+  border-radius: 5px; 
+  cursor: pointer; 
+  font-weight: bold; 
+  white-space: nowrap;
+  order: 1;
+}
+.btn-ferramenta { 
+  background: #C9A227; 
+  color: #000; 
+  border: none; 
+  padding: 6px 12px; 
+  border-radius: 5px; 
+  cursor: pointer; 
+  font-weight: bold; 
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+/* Barra de ferramentas no topo (substitui o rodapé) */
+.barra-ferramentas-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0 6px 0;
+  width: 100%;
+  order: 2;
+  justify-content: center;
+  border-top: 1px solid #C9A227;
+  margin-top: 4px;
+}
+.barra-ferramentas-topo .btn-ferramenta {
+  background: #C9A227;
+  color: #000;
+}
+.barra-ferramentas-topo .status-salvo {
+  font-size: 13px;
+  color: #3E2723;
+  min-width: 60px;
+  text-align: right;
+  margin-left: auto;
+}
+
+/* EDITOR PRINCIPAL - ocupa todo o espaço restante */
+.area-edicao { 
+  flex: 1;
+  width: 100%;
+  padding: 16px 18px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  background: #F5EAD4; 
+  color: #3E2723; 
+  border: none;
+  border-top: 2px solid #C9A227;
+  font-size: 16px; 
+  outline: none; 
+  line-height: 1.6;
+  flex-shrink: 1;
+}
+
+/* TELA DE CURIOSIDADE - mantém estrutura, mas com os mesmos ajustes */
+#tela-curiosidade .topo-tema {
+  border-bottom: 2px solid #C9A227;
+}
+#tela-curiosidade .area-edicao {
+  flex: 1;
+  width: 100%;
+  padding: 16px 18px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  background: #F5EAD4;
+  border: none;
+  border-top: 2px solid #C9A227;
+}
+</style>
+</head>
+<body>
+
+<!-- TELA 1: ÍNDICE (FIXO) -->
+<div id="tela-indice" class="tela ativa">
+  <h1>Patriarcas e Profetas</h1>
+  <div id="lista-indice"></div>
+</div>
+
+<!-- TELAS DOS TEMAS (geradas dinamicamente) -->
+<div id="telas-temas"></div>
+
+<!-- TELA DE CURIOSIDADE (fixa, uma única para todos os temas) -->
+<div id="tela-curiosidade" class="tela tela-tema">
+  <div class="topo-tema">
+    <button class="btn-voltar" onclick="voltarDaCuriosidade()">VOLTAR</button>
+    <h2 id="titulo-curiosidade">Anotações de Curiosidade - TEMA X: Nome</h2>
+    <!-- Barra de ferramentas da curiosidade -->
+    <div class="barra-ferramentas-topo" style="order: 2; width: 100%;">
+      <button class="btn-ferramenta" id="cadeado-curiosidade" onclick="toggleCadeadoCuriosidade()">🔒 Bloquear</button>
+      <button class="btn-ferramenta" onclick="formatoCuriosidade('bold')"><b>N</b></button>
+      <button class="btn-ferramenta" onclick="formatoCuriosidade('italic')"><i>I</i></button>
+      <button class="btn-ferramenta" onclick="copiarCuriosidade()">Copiar</button>
+      <button class="btn-ferramenta" onclick="mudarFonteCuriosidade(1)">A+</button>
+      <button class="btn-ferramenta" onclick="mudarFonteCuriosidade(-1)">A-</button>
+      <button class="btn-ferramenta" onclick="salvarCuriosidade()">💾 Salvar</button>
+      <span id="status-curiosidade-topo" class="status-salvo"></span>
+    </div>
+  </div>
+  <div id="editor-curiosidade" class="area-edicao" contenteditable="true"></div>
+  <!-- Rodapé removido, o botão Salvar agora está na barra superior -->
+</div>
+
+<script>
+// ----- LISTA FIXA DE TEMAS (73 itens, 0 a 72) -----
+const TEMAS = [
+"Por que Foi Permitido o Pecado?",
+"A Criação",
+"A Tentação e a Queda",
+"O Plano da Redenção",
+"Caim e Abel Provados",
+"Sete e Enoque",
+"O Dilúvio",
+"Depois do Dilúvio",
+"A Semana Literal",
+"A Torre de Babel",
+"A Vocação de Abraão",
+"Abraão em Canaã",
+"A Prova da Fé",
+"A Destruição de Sodoma",
+"O Casamento de Isaque",
+"Jacó e Esaú",
+"Fuga e Exílio de Jacó",
+"A Noite de Luta",
+"A Volta Para Canaã",
+"José no Egito",
+"José e Seus Irmãos",
+"Moisés",
+"As Pragas do Egito",
+"A Páscoa",
+"O Êxodo",
+"Do Mar Vermelho ao Sinai",
+"Israel Recebe a Lei",
+"Idolatria no Sinai",
+"Inimizade de Satanás Contra a Lei",
+"O Tabernáculo e Suas Cerimônias",
+"O Pecado de Nadabe e Abiú",
+"A Lei e os Concertos",
+"Do Sinai a Cades",
+"Os Doze Espias",
+"A Rebelião de Coré",
+"No Deserto",
+"A Rocha Ferida",
+"A Jornada em Redor de Edom",
+"A Conquista de Basã",
+"Balaão",
+"Apostasia no Jordão",
+"A Repetição da Lei",
+"A Morte de Moisés",
+"A Travessia do Jordão",
+"A Queda de Jericó",
+"As Bênçãos e as Maldições",
+"Aliança com os Gibeonitas",
+"A Divisão de Canaã",
+"As Últimas Palavras de Josué",
+"Dízimos e Ofertas",
+"O Cuidado de Deus Para com os Pobres",
+"As Festas Anuais",
+"Os Primeiros Juízes",
+"Sansão",
+"O Menino Samuel",
+"Eli e Seus Filhos",
+"A Arca Tomada Pelos Filisteus",
+"As Escolas dos Profetas",
+"O Primeiro Rei de Israel",
+"A Presunção de Saul",
+"A Rejeição de Saul",
+"A Unção de Davi",
+"Davi e Golias",
+"A Fuga de Davi",
+"A Bondade de Davi",
+"A Morte de Saul",
+"Feitiçaria Antiga e Moderna",
+"Davi em Ziclague",
+"Davi Chamado ao Trono",
+"O Reinado de Davi",
+"O Pecado e Arrependimento de Davi",
+"A Rebelião de Absalão",
+"Os Últimos Anos de Davi"
+];
+
+// ----- CARREGAR CONTEÚDOS SALVOS (localStorage) -----
+function carregarConteudos() {
+  const obj = {};
+  for (let i = 0; i < TEMAS.length; i++) {
+    const chave = `conteudo_tema2_${i}`;
+    const salvo = localStorage.getItem(chave);
+    obj[i] = salvo !== null ? salvo : '';
+  }
+  return obj;
+}
+let conteudos = carregarConteudos();
+
+// ----- TIMEOUTS PARA AUTO-SAVE -----
+const timeouts = {};
+const statusTimeouts = {};
+
+// ----- VARIÁVEL PARA CONTROLE DA TELA DE CURIOSIDADE -----
+let temaAtualCuriosidade = null;
+
+// ----- FUNÇÕES DE NAVEGAÇÃO -----
+function abrirTema(index) {
+  const ativo = document.querySelector('.tela-tema.ativa');
+  if (ativo) {
+    const id = ativo.id;
+    if (id && id.startsWith('tema-')) {
+      const idx = parseInt(id.split('-')[1]);
+      finalizarAutoSave(idx);
+    }
+  }
+
+  document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+  const telaTema = document.getElementById(`tema-${index}`);
+  if (telaTema) {
+    telaTema.classList.add('ativa');
+    const editor = document.getElementById(`editor-${index}`);
+    if (editor) {
+      editor.innerHTML = conteudos[index] || '';
+      const cadeadoKey = `cadeado2_${index}`;
+      const bloqueado = localStorage.getItem(cadeadoKey) === 'true';
+      const botaoCadeado = document.getElementById(`cadeado-${index}`);
+      if (bloqueado) {
+        editor.contentEditable = 'false';
+        if (botaoCadeado) botaoCadeado.textContent = '🔓 Desbloquear';
+      } else {
+        editor.contentEditable = 'true';
+        if (botaoCadeado) botaoCadeado.textContent = '🔒 Bloquear';
+      }
+    }
+    const titulo = telaTema.querySelector('h2');
+    if (titulo) {
+      titulo.textContent = `TEMA ${index+1}: ${TEMAS[index]}`;
+    }
+    const statusEl = document.getElementById(`status-${index}`);
+    if (statusEl) statusEl.textContent = '';
+  }
+}
+
+function voltarIndice() {
+  const ativo = document.querySelector('.tela-tema.ativa');
+  if (ativo) {
+    const id = ativo.id;
+    if (id && id.startsWith('tema-')) {
+      const idx = parseInt(id.split('-')[1]);
+      finalizarAutoSave(idx);
+    }
+  }
+  document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+  document.getElementById('tela-indice').classList.add('ativa');
+}
+
+function salvarEditorAtual() {
+  document.querySelectorAll('.area-edicao').forEach(editor => {
+    const id = editor.id;
+    if (id.startsWith('editor-')) {
+      const index = parseInt(id.split('-')[1]);
+      const conteudo = editor.innerHTML;
+      conteudos[index] = conteudo;
+      localStorage.setItem(`conteudo_tema2_${index}`, conteudo);
+    }
+  });
+}
+
+// ----- AUTO-SAVE COM DEBOUNCE -----
+function agendarSalvamento(index) {
+  if (timeouts[index]) {
+    clearTimeout(timeouts[index]);
+    delete timeouts[index];
+  }
+  const statusEl = document.getElementById(`status-${index}`);
+  if (statusEl) statusEl.textContent = 'Salvando...';
+
+  timeouts[index] = setTimeout(() => {
+    salvarAgora(index);
+  }, 2000);
+}
+
+function salvarAgora(index) {
+  const editor = document.getElementById(`editor-${index}`);
+  if (!editor) return;
+  const conteudo = editor.innerHTML;
+  conteudos[index] = conteudo;
+  localStorage.setItem(`conteudo_tema2_${index}`, conteudo);
+
+  const statusEl = document.getElementById(`status-${index}`);
+  if (statusEl) {
+    statusEl.textContent = 'Salvo';
+    if (statusTimeouts[index]) {
+      clearTimeout(statusTimeouts[index]);
+      delete statusTimeouts[index];
+    }
+    statusTimeouts[index] = setTimeout(() => {
+      if (statusEl) statusEl.textContent = '';
+      delete statusTimeouts[index];
+    }, 2000);
+  }
+  delete timeouts[index];
+}
+
+function finalizarAutoSave(index) {
+  if (timeouts[index]) {
+    clearTimeout(timeouts[index]);
+    delete timeouts[index];
+    salvarAgora(index);
+  }
+}
+
+// ----- FUNÇÕES DA BARRA DE FERRAMENTAS (tema) -----
+function formato(comando) {
+  document.execCommand(comando, false, null);
+}
+
+function copiarTexto(index) {
+  const editor = document.getElementById(`editor-${index}`);
+  if (!editor) return;
+  const range = document.createRange();
+  range.selectNodeContents(editor);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  try {
+    document.execCommand('copy');
+    alert('Texto copiado!');
+  } catch (e) {
+    alert('Não foi possível copiar.');
+  }
+  sel.removeAllRanges();
+}
+
+function mudarFonte(index, delta) {
+  const editor = document.getElementById(`editor-${index}`);
+  if (!editor) return;
+  let atual = window.getComputedStyle(editor).fontSize;
+  let tamanho = parseInt(atual);
+  if (isNaN(tamanho)) tamanho = 16;
+  tamanho = Math.max(10, tamanho + delta * 2);
+  editor.style.fontSize = tamanho + 'px';
+}
+
+// ----- CADEADO (BLOQUEAR/DESBLOQUEAR) -----
+function toggleCadeado(index) {
+  const editor = document.getElementById(`editor-${index}`);
+  const botao = document.getElementById(`cadeado-${index}`);
+  if (!editor || !botao) return;
+
+  const isBloqueado = editor.contentEditable === 'false';
+  if (isBloqueado) {
+    editor.contentEditable = 'true';
+    botao.textContent = '🔒 Bloquear';
+    localStorage.setItem(`cadeado2_${index}`, 'false');
+  } else {
+    editor.contentEditable = 'false';
+    botao.textContent = '🔓 Desbloquear';
+    localStorage.setItem(`cadeado2_${index}`, 'true');
+  }
+}
+
+// ----- FUNÇÕES DA TELA DE CURIOSIDADE -----
+function abrirCuriosidade(index) {
+  temaAtualCuriosidade = index;
+  document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+  const telaCur = document.getElementById('tela-curiosidade');
+  telaCur.classList.add('ativa');
+  document.getElementById('titulo-curiosidade').textContent = `Anotações de Curiosidade - TEMA ${index+1}: ${TEMAS[index]}`;
+  
+  const editor = document.getElementById('editor-curiosidade');
+  const chave = `curiosidade_${index}`;
+  const salvo = localStorage.getItem(chave) || '';
+  editor.innerHTML = salvo;
+  
+  // Restaurar estado do cadeado da curiosidade
+  const cadeadoKey = `cadeado_curiosidade_${index}`;
+  const bloqueado = localStorage.getItem(cadeadoKey) === 'true';
+  const botao = document.getElementById('cadeado-curiosidade');
+  if (bloqueado) {
+    editor.contentEditable = 'false';
+    if (botao) botao.textContent = '🔓 Desbloquear';
+  } else {
+    editor.contentEditable = 'true';
+    if (botao) botao.textContent = '🔒 Bloquear';
+  }
+  document.getElementById('status-curiosidade-topo').textContent = '';
+}
+
+function voltarDaCuriosidade() {
+  if (temaAtualCuriosidade === null) return;
+  document.getElementById('tela-curiosidade').classList.remove('ativa');
+  const idx = temaAtualCuriosidade;
+  const telaTema = document.getElementById(`tema-${idx}`);
+  if (telaTema) {
+    telaTema.classList.add('ativa');
+    const editor = document.getElementById(`editor-${idx}`);
+    if (editor) {
+      const cadeadoKey = `cadeado2_${idx}`;
+      const bloqueado = localStorage.getItem(cadeadoKey) === 'true';
+      const botaoCadeado = document.getElementById(`cadeado-${idx}`);
+      if (bloqueado) {
+        editor.contentEditable = 'false';
+        if (botaoCadeado) botaoCadeado.textContent = '🔓 Desbloquear';
+      } else {
+        editor.contentEditable = 'true';
+        if (botaoCadeado) botaoCadeado.textContent = '🔒 Bloquear';
+      }
+    }
+  }
+  temaAtualCuriosidade = null;
+}
+
+function salvarCuriosidade() {
+  if (temaAtualCuriosidade === null) return;
+  const editor = document.getElementById('editor-curiosidade');
+  const conteudo = editor.innerHTML;
+  const chave = `curiosidade_${temaAtualCuriosidade}`;
+  localStorage.setItem(chave, conteudo);
+  
+  const status = document.getElementById('status-curiosidade-topo');
+  if (status) {
+    status.textContent = 'Salvo!';
+    if (window.curiosidadeStatusTimeout) clearTimeout(window.curiosidadeStatusTimeout);
+    window.curiosidadeStatusTimeout = setTimeout(() => {
+      status.textContent = '';
+      delete window.curiosidadeStatusTimeout;
+    }, 2000);
+  }
+}
+
+// ----- FUNÇÕES DA BARRA DE FERRAMENTAS DA CURIOSIDADE -----
+function formatoCuriosidade(comando) {
+  const editor = document.getElementById('editor-curiosidade');
+  if (!editor) return;
+  editor.focus();
+  document.execCommand(comando, false, null);
+}
+
+function copiarCuriosidade() {
+  const editor = document.getElementById('editor-curiosidade');
+  if (!editor) return;
+  const range = document.createRange();
+  range.selectNodeContents(editor);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  try {
+    document.execCommand('copy');
+    alert('Texto copiado!');
+  } catch (e) {
+    alert('Não foi possível copiar.');
+  }
+  sel.removeAllRanges();
+}
+
+function mudarFonteCuriosidade(delta) {
+  const editor = document.getElementById('editor-curiosidade');
+  if (!editor) return;
+  let atual = window.getComputedStyle(editor).fontSize;
+  let tamanho = parseInt(atual);
+  if (isNaN(tamanho)) tamanho = 16;
+  tamanho = Math.max(10, tamanho + delta * 2);
+  editor.style.fontSize = tamanho + 'px';
+}
+
+function toggleCadeadoCuriosidade() {
+  const editor = document.getElementById('editor-curiosidade');
+  const botao = document.getElementById('cadeado-curiosidade');
+  if (!editor || !botao) return;
+  const isBloqueado = editor.contentEditable === 'false';
+  const index = temaAtualCuriosidade;
+  if (index === null) return;
+  const chave = `cadeado_curiosidade_${index}`;
+  if (isBloqueado) {
+    editor.contentEditable = 'true';
+    botao.textContent = '🔒 Bloquear';
+    localStorage.setItem(chave, 'false');
+  } else {
+    editor.contentEditable = 'false';
+    botao.textContent = '🔓 Desbloquear';
+    localStorage.setItem(chave, 'true');
+  }
+}
+
+// ----- GERAR ÍNDICE -----
+function gerarIndice() {
+  const lista = document.getElementById('lista-indice');
+  lista.innerHTML = '';
+  TEMAS.forEach((titulo, i) => {
+    const div = document.createElement('div');
+    div.className = 'item-indice';
+    div.innerHTML = `
+      <button class="btn-numero" onclick="abrirTema(${i})">${i+1}</button>
+      <span class="titulo-fixo">${titulo}</span>
+    `;
+    lista.appendChild(div);
+  });
+}
+
+// ----- GERAR TELAS DOS TEMAS -----
+function gerarTelas() {
+  const container = document.getElementById('telas-temas');
+  container.innerHTML = '';
+  TEMAS.forEach((titulo, i) => {
+    const div = document.createElement('div');
+    div.id = `tema-${i}`;
+    div.className = 'tela tela-tema';
+    div.innerHTML = `
+      <div class="topo-tema">
+        <button class="btn-voltar" onclick="voltarIndice()">VOLTAR PARA ÍNDICE</button>
+        <h2>TEMA ${i+1}: ${titulo}</h2>
+        <button class="btn-cadeado" id="cadeado-${i}" onclick="toggleCadeado(${i})">🔒 Bloquear</button>
+
+        <div class="barra-ferramentas-topo">
+          <button class="btn-ferramenta" onclick="formato('bold')"><b>N</b></button>
+          <button class="btn-ferramenta" onclick="formato('italic')"><i>I</i></button>
+          <button class="btn-ferramenta" onclick="copiarTexto(${i})">Copiar</button>
+          <button class="btn-ferramenta" onclick="mudarFonte(${i}, 1)">A+</button>
+          <button class="btn-ferramenta" onclick="mudarFonte(${i}, -1)">A-</button>
+          <button class="btn-ferramenta" onclick="abrirCuriosidade(${i})">💡 Curiosidade</button>
+          <span id="status-${i}" class="status-salvo"></span>
+        </div>
+      </div>
+      <div id="editor-${i}" class="area-edicao" contenteditable="true"></div>
+    `;
+    container.appendChild(div);
+
+    const editor = document.getElementById(`editor-${i}`);
+    if (editor) {
+      editor.addEventListener('input', function() {
+        agendarSalvamento(i);
+      });
+    }
+  });
+}
+
+// ----- INICIALIZAÇÃO -----
+function init() {
+  gerarIndice();
+  gerarTelas();
+  document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+  document.getElementById('tela-indice').classList.add('ativa');
+}
+init();
+
+// Força salvamento ao fechar/recarregar
+window.addEventListener('beforeunload', function() {
+  document.querySelectorAll('.area-edicao').forEach(editor => {
+    const id = editor.id;
+    if (id.startsWith('editor-')) {
+      const idx = parseInt(id.split('-')[1]);
+      finalizarAutoSave(idx);
+    }
+  });
+});
+</script>
+
+</body>
+</html>
